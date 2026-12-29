@@ -25,6 +25,19 @@ nav #account{background:var(--o);color:#1d0c04;font-weight:800;white-space:nowra
 .statrow b{color:#ffa275;white-space:nowrap}
 @media(max-width:600px){nav{height:auto;min-height:62px;flex-wrap:wrap;padding:8px 0}nav a.tube{display:none}nav #account{font-size:12px;padding:0 6px}nav .logo{font-size:15px}nav .logo svg{width:25px}}
 @media(max-width:390px){nav #full{display:none}nav{width:96%}}
+
+#player [hidden]{display:none!important}
+.authTabs{display:flex;gap:4px;background:#101012;padding:5px;border-radius:14px;margin:22px auto 18px}
+#player .authTabs button{border:0;font-size:15px;font-weight:700;background:none;padding:11px 4px;color:#bcbac1}
+#player .authTabs button[aria-pressed=true]{background:#393031;color:#ffab7c;box-shadow:0 2px 6px #0004}
+#player input{margin:6px 0 5px;color-scheme:dark}
+#player input:focus{outline:2px solid #ff7135;outline-offset:0}
+#player .passbox{position:relative;direction:ltr}
+#player #pass{padding-right:52px}
+#player #eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;padding:8px;background:none;color:#ddd;border:none}
+#player #msg:empty{margin:8px}
+#player button:disabled{opacity:.65}
+#player .primary{min-height:50px}
 </style></head><body><header><nav><button class=logo onclick="leave()" aria-label="Ali Play"><svg viewBox="0 0 72 48" aria-hidden="true"><path fill-rule="evenodd" fill="#ff7135" d="M1 44 22 4H33L35 44H25L24.6 35H16L11 44ZM19.5 27H24L24 17ZM36 44 43 4H58C68 4 72 10 70 19C68 28 62 32 52 32H48L46 44ZM49.5 23H54C61 23 63 13 56 13H51.3Z"/></svg>ALI <i>PLAY</i></button><a class="tube" target="_blank" rel="noopener" aria-label="Ali Play YouTube" href="https://www.youtube.com/@Aliziwar"><svg viewBox="0 0 28 20"><rect width="28" height="20" rx="6" fill="#f32925"/><path fill="white" d="M11 5v10l8-5z"/></svg> @Aliziwar</a><button id=account onclick="openPlayer()" disabled>…</button><button id=lang>EN</button><button id=sound></button><button id=full></button></nav></header><main></main><dialog id=player></dialog><dialog id=box></dialog>
 <script>// Use the project's public URL and publishable key only.
 window.ALI_PLAY_CONFIG = {
@@ -226,11 +239,16 @@ const messages={
  setup:['ناونیشان و کلیلی Supabase لە config.js دابنێ.','Add your Supabase URL and publishable key in config.js.'],
  sdk:['پەیوەندی بە Supabase نەکرا. پەڕەکە نوێ بکەرەوە.','Supabase could not load. Check your connection and reload.'],
  schema:['ئامارەکان بەردەست نین. ڕێکخستنەکانی Supabase بپشکنە.','Stats unavailable. Check the project, SQL setup and connection.'],
- confirm:['ئیمەیڵەکەت بپشکنە و هەژمارەکەت پشتڕاست بکەرەوە.','Check your inbox to confirm your account, then sign in.'],
- login:['ئیمەیڵ یان وشەی نهێنی هەڵەیە.','Incorrect email or password.'],
- signup:['دروستکردنی هەژمار سەرکەوتوو نەبوو. ئیمەیڵ و وشەی نهێنی بپشکنە.','Registration failed. Check the email and password or try signing in.'],
- slow:['کەمێک چاوەڕێ بکە و دووبارە هەوڵ بدە.','Too many requests. Wait and retry.'],
- name:['ناوەکە دەبێت ٣ تا ٢٤ پیت، ژمارە یان _ بێت.','Use 3–24 letters, numbers or underscores for your display name.'],
+
+ confirm:['پشتڕاستکردنەوە لە Supabase چالاکە. پەیوەندی بە بەڕێوەبەرەوە بکە.','Account confirmation is still required. Contact the site owner.'],
+ taken:['ئەم ناوە بەکارهاتووە. ناوێکی تر هەڵبژێرە یان بچۆ ژوورەوە.','That username is taken. Pick another or sign in.'],
+ weak:['وشەیەکی نهێنیی بەهێزتر بەکاربهێنە، لانیکەم ١٠ پیت.','Use a stronger password with at least 10 characters.'],
+ disabled:['تۆمارکردن ناچالاکە. پەیوەندی بە بەڕێوەبەرەوە بکە.','Registration is disabled. Contact the site owner.'],
+ slow:['داواکاری زۆرە. دوای چەند خولەکێک هەوڵ بدەرەوە.','Too many attempts. Wait a few minutes before retrying.'],
+ mailLimit:['سنووری پشتڕاستکردنەوە تێپەڕیوە. بەڕێوەبەر ئاگادار بکەرەوە.','Confirmation limit reached. Contact the site owner before retrying.'],
+ login:['ناو یان وشەی نهێنی هەڵەیە.','Incorrect username or password.'],
+ signup:['هەژمارەکە دروست نەکرا. ناو و وشەی نهێنی بپشکنە.','Sign-up failed. Check the username and password.'],
+ name:['٣ تا ٢٤ پیت، ژمارە یان _ بەکاربهێنە.','Use 3–24 letters, numbers or underscores.'],
  expired:['دووبارە بچۆ ژوورەوە.','Please sign in again.'],
  server:['پەیوەندی بە سێرڤەرەوە نەکرا.','Connection failed. Try again.']
 }
@@ -256,15 +274,7 @@ async function api(route,body={}){
  if(error)throw error
  return {username:null}
  }
- if(route==='signup'||route==='login'){
- const email=body.email.trim(),password=body.password
- if(route==='signup'&&!safeUser(body.username))throw Error('name')
- const {data:response,error}=route==='signup'?
- await client.auth.signUp({email,password,options:{data:{ali_play_name:body.username}}}):
- await client.auth.signInWithPassword({email,password})
- if(error)throw Error(error.status===429?'slow':error.code==='email_not_confirmed'?'confirm':route)
- if(!response.session)throw Error('confirm')
- }
+ if(route==='signup'||route==='login')await userAuth(route,body)
  const {data:{session},error}=await client.auth.getSession()
  if(error||!session){if(route==='me')return {username:null};throw Error('expired')}
  const u=session.user
@@ -274,7 +284,10 @@ async function api(route,body={}){
  if(writeError)throw Error(writeError.code==='42501'?'expired':'schema')
  }
  const {data:p,error:readError}=await client.rpc('ali_play_stats')
- if(readError||!p)throw Error('schema')
+ if(readError||!p){
+ if(route==='result')throw Error('schema')
+ return {id:u.id,username:safeUser(u.user_metadata?.ali_play_name)||'Player',stats:[],recent:[],statsError:true}
+ }
  if(p.id!==u.id||(await client.auth.getSession()).data.session?.user.id!==u.id)throw Error('expired')
  return {...p,username:safeUser(u.user_metadata?.ali_play_name)||'Player'}
 }
@@ -296,20 +309,86 @@ async function loadPlayer(){
  ready=true;accountLabel()
 }
 function panel(html){
- const d=$('player');d.dir=dir;d.innerHTML='<button class=close aria-label="Close" onclick="this.closest(&quot;dialog&quot;).close()">×</button><small class=eyebrow dir=ltr>ALI PLAY</small>'+html
+ const d=$('player');d.dir=dir;d.innerHTML='<button class=close aria-label="Close" onclick="if(!authBusy)this.closest(&quot;dialog&quot;).close()">×</button><small class=eyebrow dir=ltr>ALI PLAY</small>'+html
  if(!d.open)d.showModal();d.scrollTop=0
+}
+let cooldown=0
+function normalizeName(raw){
+ return raw.trim().normalize('NFKC').replace(/ي/g,'ی').replace(/ك/g,'ک')
+}
+function loginId(raw,create){
+ const name=normalizeName(raw)
+ if(!create&&/^[^@\s]+@[^@\s]+$/.test(name))return raw.trim()
+ if(!safeUser(name))throw Error('name')
+ const code=Array.from(new TextEncoder().encode(name.toLowerCase()),b=>b.toString(16).padStart(2,'0')).join('')
+ const suffix=code.slice(56).match(/.{1,56}/g)||[]
+ return 'ap'+code.slice(0,56)+'@'+[...suffix,'players',new URL(window.ALI_PLAY_CONFIG.url).hostname].join('.')
+}
+function authError(err,create){
+ if(err.status===429||err.code?.includes('rate_limit')){
+ cooldown=Date.now()+60000
+ return err.code==='over_email_send_rate_limit'?'mailLimit':'slow'
+ }
+ if(['user_already_exists','email_exists','identity_already_exists'].includes(err.code))return 'taken'
+ if(err.code==='email_not_confirmed')return 'confirm'
+ if(err.code==='weak_password')return 'weak'
+ if(['signup_disabled','email_provider_disabled'].includes(err.code))return 'disabled'
+ if(err.name==='AuthRetryableFetchError'||err.status>=500)return 'server'
+ return create?'signup':'login'
+}
+async function userAuth(route,body){
+ const create=route==='signup'
+ const email=loginId(body.username,create),password=body.password
+ if(create&&password.length<10)throw Error('weak')
+ if(cooldown>Date.now())throw Error('slow')
+ const {data:response,error}=create?
+ await client.auth.signUp({email,password,options:{data:{ali_play_name:normalizeName(body.username)}}}):
+ await client.auth.signInWithPassword({email,password})
+ if(error)throw Error(authError(error,create))
+ if(!response?.session)throw Error('confirm')
 }
 function auth(create=false){
  if(setupIssue)return panel('<h2>Ali Play</h2><p>'+problem(setupIssue)+'</p>')
  const label=create?t('دروستکردنی هەژمار','Create account'):t('چوونەژوورەوە','Sign in')
- panel('<h2>'+label+'</h2><form id=authform>'+(create?'<label>'+t('ناوی بەکارهێنەر','Display name')+'<input name=username required minlength=3 maxlength=24 autocomplete=nickname dir=auto></label><small>'+t('٣ تا ٢٤ پیت، ژمارە یان _','3–24 letters, numbers or underscores')+'</small>':'')+'<label>'+t('ئیمەیڵ','Email')+'<input type=email name=email dir=ltr required autocomplete=email maxlength=254></label><label>'+t('وشەی نهێنی','Password')+'<input type=password name=password required minlength=10 maxlength=128 autocomplete="'+(create?'new':'current')+'-password" dir=auto></label><small>'+t('لانیکەم ١٠ پیت.','At least 10 characters.')+'</small><div role=status id=msg></div><button class=primary>'+label+'</button></form><button class=plain onclick="auth('+!create+')">'+(create?t('هەژمارت هەیە؟ بچۆ ژوورەوە','Already registered? Sign in'):t('هەژمارێک دروست بکە','Create a new account'))+'</button><p>'+t('تەنها ئەو خولانە پاشەکەوت دەکرێن کە دوای چوونەژوورەوە دەستیان پێدەکەیت.','Only rounds started while signed in count toward your stats.')+'</p>')
- const form=$('authform')
+ const tab=(signup,text)=>'<button type="button" aria-pressed="'+(signup===create)+'" onclick="auth('+signup+')">'+text+'</button>'
+ panel('<div class="authTabs">'+tab(false,t('چوونەژوورەوە','Sign in'))+tab(true,t('هەژماری نوێ','Sign up'))+'</div>'+
+ '<form id="authform"><label for="handle">'+t('ناوی بەکارهێنەر','Username')+'</label>'+
+ '<input id="handle" name="username" dir="auto" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="'+(create?48:254)+'">'+
+ (create?'<small>'+t('٣ تا ٢٤ پیت، ژمارە یان _','3–24 letters, numbers or underscores')+'</small>':'')+
+ '<label for="pass">'+t('وشەی نهێنی','Password')+'</label><div class="passbox"><input id="pass" type="password" name="password" required maxlength="128" autocomplete="'+(create?'new':'current')+'-password" dir="ltr"><button id="eye" type="button"></button></div>'+
+ (create?'<small>'+t('لانیکەم ١٠ پیت. وشە نهێنییەکەت لە شوێنێکی پارێزراو هەڵبگرە.','At least 10 characters. Save it somewhere safe. There is no password reset.')+'</small>':'')+
+ '<div role="alert" id="msg"></div><button class="primary" type="submit">'+label+'</button></form>')
+ const form=$('authform'),btn=form.querySelector('[type=submit]'),msg=$('msg'),eye=$('eye'),pass=$('pass')
+ function show(value){
+ pass.type=value?'text':'password'
+ eye.innerHTML=icon('M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'+(value?'M3 3L21 21':''))
+ eye.ariaLabel=value?t('شاردنەوە','Hide password'):t('پیشاندان','Show password')
+ }
+ show(false);eye.onclick=()=>show(pass.type==='password')
+ const tabs=Array.from($('player').querySelectorAll('.authTabs button'))
+ function status(){
+ const sec=Math.ceil((cooldown-Date.now())/1000)
+ btn.disabled=authBusy||sec>0
+ btn.textContent=authBusy?t('چاوەڕێ بکە…','Please wait…'):sec>0?label+' ('+sec+'s)':label
+ tabs.forEach(b=>b.disabled=authBusy)
+ if(sec>0&&form.isConnected)setTimeout(()=>{if(form.isConnected)status()},1050)
+ }
+ status()
  form.onsubmit=async e=>{
- e.preventDefault();const fields=Object.fromEntries(new FormData(form)),btn=form.querySelector('button');btn.disabled=true;authBusy=true
- try{me=await api(create?'signup':'login',fields);form.reset();accountLabel();if($('player').open)stats();flush()}
- catch(err){form.querySelector('#msg').textContent=problem(err.message)}finally{authBusy=false;btn.disabled=false}
+ e.preventDefault()
+ if(authBusy||cooldown>Date.now())return
+ const fields=Object.fromEntries(new FormData(form))
+ msg.textContent='';authBusy=true;status()
+ try{
+ me=await api(create?'signup':'login',fields)
+ form.reset();accountLabel()
+ if($('player').open)stats()
+ flush()
+ }catch(err){msg.textContent=problem(err.message)}
+ finally{authBusy=false;status()}
  }
 }
+
 function categoryLabel(c){return c===8?t('وێنەکانم','My photos'):data[c][en?2:1]}
 function stats(){
  if(!me)return auth()
@@ -322,6 +401,7 @@ function stats(){
  return '<div class=statrow><span>'+m[+en]+'<small>'+detail+'</small></span><b>'+nb+'</b></div>'}).join('')
  let recent=me.recent.map(x=>'<div class=statrow><span>'+modes[x.mode][+en]+' · '+categoryLabel(x.cat)+'<small>'+new Date(x.stamp).toLocaleDateString()+'</small></span><b>'+[ '✓',x.value+'/5',x.value+t(' هەوڵ',' moves'),'✓',x.value][x.mode]+'</b></div>').join('')
  panel('<h2 dir=auto>'+safeUser(me.username)+'</h2><div class=metrics>'+metric(t('خول','Rounds'),count)+metric(t('ڕاستیی وەڵام','Quiz accuracy'),acc)+'</div>'+cards+'<button id=sync class=plain onclick="refreshPlayer()"></button><h3>'+t('دوایین یارییەکان','Recent games')+'</h3>'+(recent||'<p>'+t('یارییەک تەواو بکە تا ئامارەکەت ببینیت.','Finish a game to see it here.')+'</p>')+'<div id=msg role=status></div><button onclick="signOut()">'+t('چوونەدەرەوە','Sign out')+'</button>')
+ if(me.statsError){$('msg').textContent=problem('schema');$('player').querySelectorAll('.metrics,.statrow,h3,p').forEach(x=>x.hidden=true)}
  accountLabel();$('sync').textContent=saving||[...pending.values()].some(x=>x.player_id===me.id)?$('sync').textContent:t('نوێکردنەوە','Refresh stats')
 }
 async function refreshPlayer(){
@@ -355,6 +435,7 @@ async function flush(){
  }catch(e){if(e.message==='expired')me=null}
  finally{saving=false;accountLabel();if($('player').open&&$('sync'))stats()}
 }
+$('player').addEventListener('cancel',e=>{if(authBusy)e.preventDefault()})
 function openPlayer(){
  if(me){stats();refreshPlayer()}else auth()
 }
