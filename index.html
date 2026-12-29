@@ -38,7 +38,29 @@ nav #account{background:var(--o);color:#1d0c04;font-weight:800;white-space:nowra
 #player #msg:empty{margin:8px}
 #player button:disabled{opacity:.65}
 #player .primary{min-height:50px}
-</style></head><body><header><nav><button class=logo onclick="leave()" aria-label="Ali Play"><svg viewBox="0 0 72 48" aria-hidden="true"><path fill-rule="evenodd" fill="#ff7135" d="M1 44 22 4H33L35 44H25L24.6 35H16L11 44ZM19.5 27H24L24 17ZM36 44 43 4H58C68 4 72 10 70 19C68 28 62 32 52 32H48L46 44ZM49.5 23H54C61 23 63 13 56 13H51.3Z"/></svg>ALI <i>PLAY</i></button><a class="tube" target="_blank" rel="noopener" aria-label="Ali Play YouTube" href="https://www.youtube.com/@Aliziwar"><svg viewBox="0 0 28 20"><rect width="28" height="20" rx="6" fill="#f32925"/><path fill="white" d="M11 5v10l8-5z"/></svg> @Aliziwar</a><button id=account onclick="openPlayer()" disabled>…</button><button id=lang>EN</button><button id=sound></button><button id=full></button></nav></header><main></main><dialog id=player></dialog><dialog id=box></dialog>
+#social{width:min(480px,95vw);max-width:96vw;max-height:94svh;overflow:auto;text-align:center;padding:23px;background:#171719}
+#social h2{margin:10px 0}#social .x{position:absolute;right:12px;top:12px;padding:1px;width:34px;height:34px;font-size:21px;border-radius:50%}
+#social .preview{display:block;width:100%;height:auto;max-height:60svh;object-fit:contain;margin:14px auto 0}
+#social .exports{display:flex;gap:8px;margin:15px auto;align-items:stretch}
+#social .exports>*{flex:1;width:auto;display:flex;align-items:center;justify-content:center;font-size:15px;margin:0;padding:10px 5px}
+#social p,#social small{font-size:14px;overflow-wrap:anywhere}
+#social .exports a{border:1px solid #515154;border-radius:12px;background:#272729}
+#social textarea,#social input:not([type=checkbox]):not([hidden]){display:block;background:#0d0d10;color:white;font:inherit;font-size:16px;border:1px solid #414146;padding:11px;border-radius:10px;width:100%;margin-top:5px;min-height:0}
+#editor>label{display:block;border:0;text-align:start;background:none;padding:8px 0;font-size:15px}
+#editor .check{display:flex;gap:10px}#editor .check input{accent-color:var(--o);width:19px;height:19px;flex-shrink:0}
+#editor small{display:block;text-align:start}#note{color:#ffa366}
+.av{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#59311f;color:#ffbb90;font:900 17px Arial;object-fit:cover}
+.identity{text-align:center;overflow-wrap:anywhere;margin:10px auto}
+.identity .av{height:90px;width:90px;font-size:32px;border:3px solid var(--o)}
+.identity a{color:#ff9b68;display:block;font-size:14px;overflow-wrap:anywhere}.identity p{white-space:pre-wrap}
+#social .leader{display:grid;grid-template-columns:46px 44px minmax(0,1fr) auto;align-items:center;gap:9px;margin:7px 0;padding:9px;font-size:15px;text-align:start}
+#social .leader span{overflow-wrap:anywhere}#social .leader i{color:#72e8a8}#social .leader strong,#social .leader b{color:#ffa77e}
+#social .leader.self{border-color:var(--o);background:#332118}
+#social .leader:nth-child(1) b{color:#ffd066}#social .leader:nth-child(2) b{color:#ddd}#social .leader:nth-child(3) b{color:#e49e76}
+#leaders{margin:15px 0}#social .plain{background:transparent;border:0;color:#ffad89}
+.scores svg{margin-inline-end:7px;color:var(--o)}.scores{font-size:15px;padding:9px 13px}.line .scores{display:inline-flex;align-items:center}
+@media(max-width:680px){.line .scores{font-size:13px;padding:7px}.line .scores svg{width:16px}.line h2{font-size:18px}#social{padding:17px}.actions button{max-width:100%}}
+</style></head><body><header><nav><button class=logo onclick="leave()" aria-label="Ali Play"><svg viewBox="0 0 72 48" aria-hidden="true"><path fill-rule="evenodd" fill="#ff7135" d="M1 44 22 4H33L35 44H25L24.6 35H16L11 44ZM19.5 27H24L24 17ZM36 44 43 4H58C68 4 72 10 70 19C68 28 62 32 52 32H48L46 44ZM49.5 23H54C61 23 63 13 56 13H51.3Z"/></svg>ALI <i>PLAY</i></button><a class="tube" target="_blank" rel="noopener" aria-label="Ali Play YouTube" href="https://www.youtube.com/@Aliziwar"><svg viewBox="0 0 28 20"><rect width="28" height="20" rx="6" fill="#f32925"/><path fill="white" d="M11 5v10l8-5z"/></svg> @Aliziwar</a><button id=account onclick="openPlayer()" disabled>…</button><button id=lang>EN</button><button id=sound></button><button id=full></button></nav></header><main></main><dialog id=social></dialog><dialog id=player></dialog><dialog id=box></dialog>
 <script>// Use the project's public URL and publishable key only.
 window.ALI_PLAY_CONFIG = {
   url: "https://gxbnksvjszsczldzdbso.supabase.co",
@@ -56,7 +78,7 @@ function begin(){
  if((round===5&&seriesDone)||round<0){
   order=data[3][3].split(',').map((label,i)=>Object.assign([label],{creator:i}))
   for(let j=29;j>0;j--){let k=Math.floor(Math.random()*(j+1));[order[j],order[k]]=[order[k],order[j]]}
-  round=0
+  order=fresh(order);round=0
  }else if(seriesDone)round++;seriesDone=false
  const offset=round*5
  order=order.slice(0,offset).concat(order.slice(offset).sort((a,b)=>Number(!!pool[b.creator].pic)-Number(!!pool[a.creator].pic)))
@@ -93,10 +115,10 @@ async function warm(){
  await Promise.all(Array.from({length:6},worker));loading=false;void 0
 }
 
-function start(c){owner=me?.id;window.scrollTo(0,0);locked=0;if(c===3&&cat===3&&n===5&&round===5)round=-1;cat=c;n=0;open=false;slots=Array(5).fill(null);if(c===3){if(!loading&&total()<30)warm();begin();beep(380);draw();return}deck=c===8?custom.slice():data[c][3].split(',').map((x,i)=>Object.assign(x.split('|'),{pic:photos[c][i].pic}));for(let j=deck.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[deck[j],deck[k]]=[deck[k],deck[j]]}
+function start(c){owner=me?.id;window.scrollTo(0,0);locked=0;if(c===3&&cat===3&&n===5&&round===5)round=-1;cat=c;n=0;open=false;slots=Array(5).fill(null);if(c===3){if(!loading&&total()<30)warm();begin();beep(380);draw();return}deck=c===8?custom.slice():data[c][3].split(',').map((x,i)=>Object.assign(x.split('|'),{pic:photos[c][i].pic}));deck=fresh(deck);
 beep(380);draw()}
 function reveal(){if(cat<0||open||n>=5||Date.now()<locked)return;open=true;end=Date.now()+10000;beep(660);draw()}
-function rank(i){if(!open||slots[i]||i<0||i>4)return;slots[i]=deck[n++];if(n===5)recordGame();if(cat===3&&n===5)seriesDone=true;open=false;locked=Date.now()+140;beep(n===5?950:440);draw()}
+function rank(i){if(!open||slots[i]||i<0||i>4)return;slots[i]=deck[n++];rememberPick(slots[i]);if(n===5)recordGame();if(cat===3&&n===5)seriesDone=true;open=false;locked=Date.now()+140;beep(n===5?950:440);draw()}
 
 const icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
 const rnd=icon('M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3l3-3m5-6 3-3h4m-3-3 3 3-3 3')
@@ -135,17 +157,104 @@ function draw(){accountLabel();
  const rows='<div class="slots">'+slots.map((v,i)=>'<button '+(!open||v?'disabled':'')+' onclick="rank('+i+')"><b style="--rank:'+['#ffce63','#d9dce6','#f0a06a','#aca9c1','#aca9c1'][i]+'">'+(i+1)+'</b>'+(v?thumb(v):'')+'<span dir=auto>'+(v?name(v):open?t('لێرە دایبنێ','Place here'):'—')+'</span>'+(v?icon('M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3'):'')+'</button>').join('')+'</div>'
  const top='<div class=tools><button onclick="leave()">‹ '+t('بابەتەکان','Categories')+'</button><h2>'+heading+'</h2>'+(done?'<small>5 / 5</small>':'<button aria-pressed="'+timed+'" onclick="toggleTimer()" title="'+t('دوای ١٠ چرکە پلەیەک بە هەڕەمەکی هەڵدەبژێردرێت','Auto-rank after 10 seconds')+'">◷ 10s '+(timed?'✓':'')+'</button>')+'</div>'
  const count=cat===3?'<div class=eyebrow>ROUND 0'+(round+1)+' / 06</div>':''
- main.innerHTML='<div class=play>'+top+(done?'<div class="final pop">'+count+'<h2>'+t('ڕیزبەندیی کۆتایی','Final ranking')+'</h2>'+rows+'<div class=actions><button onclick="share()">'+t('هاوبەشکردن','Share list')+'</button><button class=primary onclick="start(cat)">'+(cat===3&&round<5?t('خولی داهاتوو','Next round'):t('دووبارە','Play again'))+'</button></div></div>':'<div class=board><div class="stage pop">'+count+'<small>'+(n+1)+' / 5</small>'+(open?thumb(x)+'<h2 dir=auto>'+name(x)+'</h2><div id=time>'+(timed?Math.max(0,Math.ceil((end-Date.now())/1000))+'s':'')+'</div>':'<div class=mystery>?</div><button class=primary onclick="reveal()">'+t('ئاشکرای بکە','Reveal pick')+' ▶</button>')+'</div>'+rows+'</div><aside dir="'+dir+'">'+(open?t('پلەیەک هەڵبژێرە. ١ باشترینە.','Pick a rank from 1 to 5. First is best.'):t('بۆ ئاشکراکردن دوگمەکە یان کلیلی بۆشایی دابگرە.','Tap Reveal or press Space.'))+(timed?' · '+t('دوای ١٠ چرکە پلەیەک بە هەڕەمەکی هەڵدەبژێردرێت.','Auto-rank after 10 seconds.'):'')+'</aside>')+'</div>'
+ main.innerHTML='<div class=play>'+top+(done?'<div class="final pop">'+count+'<h2>'+t('ڕیزبەندیی کۆتایی','Final ranking')+'</h2>'+rows+'<div class=actions><button onclick="share()">'+t('هاوبەشکردن','Share list')+'</button><button class=primary onclick="start(cat)">'+replayLabel()+'</button></div></div>':'<div class=board><div class="stage pop">'+count+'<small>'+(n+1)+' / 5</small>'+(open?thumb(x)+'<h2 dir=auto>'+name(x)+'</h2><div id=time>'+(timed?Math.max(0,Math.ceil((end-Date.now())/1000))+'s':'')+'</div>':'<div class=mystery>?</div><button class=primary onclick="reveal()">'+t('ئاشکرای بکە','Reveal pick')+' ▶</button>')+'</div>'+rows+'</div><aside dir="'+dir+'">'+(open?t('پلەیەک هەڵبژێرە. ١ باشترینە.','Pick a rank from 1 to 5. First is best.'):t('بۆ ئاشکراکردن دوگمەکە یان کلیلی بۆشایی دابگرە.','Tap Reveal or press Space.'))+(timed?' · '+t('دوای ١٠ چرکە پلەیەک بە هەڕەمەکی هەڵدەبژێردرێت.','Auto-rank after 10 seconds.'):'')+'</aside>')+'</div>'
 }
+function getPic(src){
+ return new Promise(resolve=>{
+  if(!src)return resolve(null)
+  const im=new Image(),timer=setTimeout(()=>resolve(null),4000)
+  if(/^https?:/.test(src))im.crossOrigin='anonymous'
+  im.onload=()=>{clearTimeout(timer);resolve(im)}
+  im.onerror=()=>{clearTimeout(timer);resolve(null)}
+  im.src=src
+ })
+}
+function square(ctx,img,x,y,w,h){
+ const scale=Math.max(w/img.width,h/img.height)
+ ctx.drawImage(img,(img.width-w/scale)/2,(img.height-h/scale)/2,w/scale,h/scale,x,y,w,h)
+}
+async function poster(){
+ const c=document.createElement('canvas');c.width=1080;c.height=1350
+ const z=c.getContext('2d'),o='#ff763a'
+ function box(x,y,w,h,r,col){
+ z.beginPath();z.roundRect(x,y,w,h,r);z.fillStyle=col;z.fill()
+ }
+ function label(str,x,y,size,max,color='white',align='left',slant=''){
+ z.save();z.fillStyle=color;z.textAlign=align;z.textBaseline='middle'
+ z.direction=/[\u0600-\u06ff]/.test(str)?'rtl':'ltr'
+ do{z.font=slant+' 900 '+size+'px "Segoe UI",Arial,sans-serif';size-=2}while(z.measureText(str).width>max&&size>23)
+ z.fillText(str,x,y,max);z.restore()
+ }
+ function picture(img,x,y,w,h,r){
+ z.save();box(x,y,w,h,r,'#42281e');z.clip()
+ if(img)square(z,img,x,y,w,h)
+ else label('AP',x+w/2,y+h/2,45,w-12,o,'center','italic')
+ z.restore()
+ }
+ const picks=mode===0?slots:mode===3?[g.cup[0]]:[]
+ const pics=await Promise.all(picks.map(v=>{let p=v.creator==null?v:pool[v.creator];return getPic(p.pic||p.fallback)}))
+ const grad=z.createLinearGradient(0,0,550,1080);grad.addColorStop(0,'#482215');grad.addColorStop(.44,'#171416');grad.addColorStop(1,'#0b0b0e')
+ box(0,0,1080,1350,0,grad);box(0,0,1080,13,0,o)
+ label('ALI',64,88,64,115,'white','left','italic');label('PLAY',185,88,64,190,o,'left','italic')
+ let face=await getPic(currentProfile()?.avatar)
+ if(face)picture(face,940,48,78,78,39)
+ label(me?.username||t('میوان','Guest'),face?920:1016,87,37,500,'#ffe0d0','right')
+ label(title(),540,193,71,930,'white','center')
+ label(category(),540,277,43,910,o,'center')
+ if(mode===0){
+ slots.forEach((v,i)=>{
+ const y=351+i*174
+ box(59,y,962,155,27,i===0?'#49301f':'#242327')
+ box(83,y+29,96,97,19,['#ffcb55','#d1d7df','#f5a267','#ada6bc','#ada6bc'][i])
+ label(String(i+1),131,y+77,61,80,'#161013','center','italic')
+ picture(pics[i],202,y+13,136,129,19)
+ const str=name(v),rtl=/[\u0600-\u06ff]/.test(str)
+ label(str,rtl?979:373,y+76,52,606,'white',rtl?'right':'left')
+ })
+ }else if(mode===3){
+ picture(pics[0],226,357,628,628,52)
+ label(t('پاڵەوانی من','MY CHAMPION'),540,1048,32,870,o,'center')
+ label(summary(),540,1132,58,920,'white','center')
+ }else{
+ box(68,404,944,697,58,'#242123')
+ label(t('ئەنجامەکەم','MY RESULT'),540,532,47,800,o,'center')
+ label(summary(),540,714,148,846,'white','center')
+ let note=mode===1?g.score*20+'%':mode===2?t('٦ جووت','6 pairs'):g.tries+t(' هەوڵ',' attempts')
+ label(note,540,901,60,800,'#ffc199','center')
+ if(g.best!=null)label(t('باشترین','Personal best')+' · '+g.best,540,1011,36,760,'white','center')
+ }
+ box(62,1242,956,2,1,'#54372e')
+ label('@Aliziwar',64,1290,36,400,'#fff');label('ALI PLAY  /  KURDISTAN',1015,1290,28,525,o,'right')
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error()),'image/png'))
+}
+let posterURL=''
 async function share(){
- let text=mode?'Ali Play • '+title()+' • '+category()+'\n'+summary():'Ali Play • '+data[cat][en?2:1]+'\n'+slots.map((v,i)=>(i+1)+'. '+name(v)).join('\n')
- if(location.protocol==='https:')text+='\n'+location.origin+location.pathname
- try{if(navigator.share)return await navigator.share({text});await navigator.clipboard.writeText(text);modal(t('کۆپی کرا','Copied!'),'<p>'+t('ئێستا دەتوانیت ڕیزبەندییەکەت بنێریت.','Your ranking is ready to paste.')+'</p>')}catch(e){if(e.name==='AbortError')return;modal(t('ڕیزبەندییەکەت','Your list'),'<textarea rows=8 readonly id=sharetext></textarea>');$('sharetext').value=text;$('sharetext').select()}
+ const d=$('social')
+ d.dir=dir;d.innerHTML='<p id=rendering>'+t('وێنەکە ئامادە دەکرێت…','Creating your image…')+'</p>';d.showModal()
+ const el=$('rendering')
+ try{
+ const blob=await poster()
+ if(!d.open||!el.isConnected)return
+ posterURL=URL.createObjectURL(blob)
+ const file=new File([blob],'Ali-Play-'+Date.now()+'.png',{type:'image/png'})
+ d.innerHTML='<button class=x onclick="this.closest(&quot;dialog&quot;).close()" aria-label="Close">×</button><h2>'+t('ئەنجامەکەم','My result')+'</h2><img class=preview alt="Ali Play PNG"><div class=exports><a id=savepic>'+t('پاشەکەوتکردن','Save PNG')+'</a><button class=primary id=sendpic>'+t('هاوبەشکردن','Share image')+'</button></div><p role=status id=picstatus></p>'
+ d.querySelector('.preview').src=posterURL
+ $('savepic').href=posterURL;$('savepic').download=file.name
+ $('sendpic').onclick=async()=>{
+ const msg=$('picstatus')
+ try{
+ if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Ali Play'});return}
+ if(navigator.clipboard?.write&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);msg.textContent=t('وێنەکە کۆپی کرا. لە چاتەکەت دایبنێ.','Image copied. Paste it into your chat.');return}
+ }catch(e){if(e.name==='AbortError')return}
+ msg.textContent=t('وێنەکە پاشەکەوت بکە و لە ئەپەکەت بینێرە.','This browser cannot share files directly. Save the PNG and send it in your app.')
+ }
+ }catch{d.innerHTML='<p>'+t('وێنەکە دروست نەکرا. دووبارە هەوڵ بدە.','Image export failed. Please retry.')+'</p><button onclick="this.closest(&quot;dialog&quot;).close()">OK</button>'}
 }
-function personalPhotos(files){if(files.length<5)return alert(t('لانیکەم ٥ وێنە هەڵبژێرە','Select at least 5 images'));custom.forEach(x=>URL.revokeObjectURL(x.pic));custom=Array.from(files,f=>Object.assign([f.name.replace(/\.[^.]+$/,'').replace(/[<>&]/g,'')],{pic:URL.createObjectURL(f)}));data[8]=['','وێنەکانم','My photos'];start(8)}
+
+function personalPhotos(files){recentPicks.delete("0/8");if(files.length<5)return alert(t('لانیکەم ٥ وێنە هەڵبژێرە','Select at least 5 images'));custom.forEach(x=>URL.revokeObjectURL(x.pic));custom=Array.from(files,f=>Object.assign([f.name.replace(/\.[^.]+$/,'').replace(/[<>&]/g,'')],{pic:URL.createObjectURL(f)}));data[8]=['','وێنەکانم','My photos'];start(8)}
 $('lang').onclick=()=>{en=!en;draw()};$('sound').onclick=()=>{audio=!audio;beep(530);draw()}
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}}
-onkeydown=e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||$('player').open||$('box').open)return;if(mode&&cat>=0){
+onkeydown=e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||$('social').open||$('player').open||$('box').open)return;if(mode&&cat>=0){
 if(e.code==='KeyF')$('full').click()
 if(g.end&&e.code==='KeyN')launch(cat)
 else if(e.code==='Space'&&mode===1&&g.pick>=0){e.preventDefault();nextQuestion()}
@@ -167,7 +276,7 @@ function lobby(){
  let hero='<div class="hero" dir="rtl"><div class="art" aria-hidden="true"><div><img src="'+photos[1][0].pic+'" alt=""><b>3</b></div><div><img src="'+photos[0][1].pic+'" alt=""><b>1</b></div><div class="mystery">'+icon(modes[mode][4])+'</div></div><div class="copy" dir="'+dir+'"><div class="eyebrow" dir="ltr">ALI PLAY / DARK GAMING</div><h1>'+title()+'</h1><p>'+desc()+'</p><div class="actions"><button class="primary" onclick="launch(Math.floor(Math.random()*5))">'+rnd+t('بابەتی هەڕەمەکی','Random category')+'</button><button onclick="instructions()">'+t('چۆن یاری بکەم؟','How to play')+'</button></div></div></div>'
  let tabs='<div class=modes>'+modes.map((m,i)=>'<button aria-pressed="'+(mode===i)+'" onclick="choose('+i+')">'+icon(m[4])+m[+en]+'</button>').join('')+'</div>'
  let tiles=[0,2,3,1,4,5,6,7].map(i=>'<button class=tile onclick="launch('+i+')"><img alt="" src="'+photos[i][[0,1,0,3,4,3,1,0][i]].pic+'"><span>'+data[i][en?2:1]+'</span><em>'+photos[i].length+'</em></button>').join('')
- main.innerHTML='<div dir="'+dir+'">'+tabs+hero+'<div class=line><h2>'+t('بابەتێک هەڵبژێرە','Choose a category')+'</h2><small>'+t('٨ بابەت','8 categories')+'</small></div><div class=grid>'+tiles+'</div><footer>'+yt+(mode===0?'<label tabindex=0 onkeydown="if(event.key===&quot;Enter&quot;)this.click()">＋ '+t('یاری بە وێنەکانی خۆت','Play with your photos')+'<input type=file accept="image/*" hidden multiple onchange="personalPhotos(this.files)"></label>':'')+'<span>© Ali Play</span></footer></div>'
+ main.innerHTML='<div dir="'+dir+'">'+tabs+hero+'<div class=line><h2>'+t('بابەتێک هەڵبژێرە','Choose a category')+'</h2><button class=scores onclick="scoreboard()">'+icon(modes[3][4])+t('ڕیزبەندیی یاریزانان','Leaderboard')+'</button></div><div class=grid>'+tiles+'</div><footer>'+yt+(mode===0?'<label tabindex=0 onkeydown="if(event.key===&quot;Enter&quot;)this.click()">＋ '+t('یاری بە وێنەکانی خۆت','Play with your photos')+'<input type=file accept="image/*" hidden multiple onchange="personalPhotos(this.files)"></label>':'')+'<span>© Ali Play</span></footer></div>'
 }
 function instructions(){if(!mode)return help();modal(title(),'<p>'+desc()+'</p><p>'+[ '',t('کلیلەکانی ١ تا ٤ بۆ وەڵامدانەوە.','Use keys 1–4 or tap an answer.'),t('ئەگەر وێنەکان وەک یەک بن، بە کراوەیی دەمێننەوە.','Matching pictures stay face up.'),t('١ یان ٢ دابگرە، یان لەسەر وێنەکە بدە.','Tap a picture or press 1 or 2.'),t('کاتەکە بە دوگمەی دەستپێکردن دەست پێدەکات.','The clock starts when you press Start. Use keys 1–4 or tap.')][mode]+'</p>')}
 function mix(list){let a=list.slice();for(let j=a.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
@@ -176,15 +285,15 @@ function launch(c){owner=me?.id;
  window.scrollTo(0,0);cat=c;n=0;open=false
  if(c===3&&total()<30)warm()
  let all=data[c][3].split(',').map((s,i)=>Object.assign(s.split('|'),{pic:photos[c][i].pic})).filter(x=>x.pic)
- g={all,bag:mix(all),score:0,tries:0,end:false,face:[],found:[],pick:-1,started:false,until:0,previous:null}
- if(mode===2){let a=g.bag.slice(0,6);g.cards=mix(a.concat(a))}
- if(mode===3)g.cup=g.bag.slice(0,Math.min(8,all.length))
+ g={all,bag:fresh(all),score:0,tries:0,end:false,face:[],found:[],pick:-1,started:false,until:0,previous:null}
+ if(mode===2){let a=g.bag.slice(0,6);a.forEach(rememberPick);g.cards=mix(a.concat(a))}
+ if(mode===3){g.cup=g.bag.slice(0,Math.min(8,all.length));g.cup.forEach(rememberPick)}
  if(mode===1||mode===4)question()
  beep(410);draw()
 }
 function question(){
- if(!g.bag.length){g.bag=mix(g.all);if(g.bag.at(-1)===g.answer)g.bag.unshift(g.bag.pop())}
- g.answer=g.bag.pop();g.choices=mix([g.answer,...mix(g.all.filter(x=>x!==g.answer)).slice(0,3)]);g.pick=-1
+ if(!g.bag.length){g.bag=mix(g.all);if(g.bag[0]===g.answer)g.bag.push(g.bag.shift())}
+ g.answer=g.bag.shift();rememberPick(g.answer);g.choices=mix([g.answer,...mix(g.all.filter(x=>x!==g.answer)).slice(0,3)]);g.pick=-1
 }
 function nextQuestion(){if(!g||mode!==1||g.pick<0)return;if(g.tries===5)return finish();question();draw()}
 function rushStart(){if(g.started)return;g.started=true;g.until=Date.now()+30000;draw()}
@@ -219,7 +328,7 @@ function summary(){return mode===3?name(g.cup[0]):mode===2?g.tries+t(' هەوڵ'
 function game(){
  const top='<div class=tools><button onclick="leave()">‹ '+t('یارییەکان','Games')+'</button><h2>'+title()+'</h2><small>'+category()+'</small></div>'
  let body=''
- if(g.end)body='<div class="final pop"><div class=eyebrow>ALI PLAY / '+modes[mode][1].toUpperCase()+'</div>'+(mode===3?'<div class=champ>'+thumb(g.cup[0])+'</div>':'')+'<h1>'+summary()+'</h1>'+(g.best!=null?'<p>'+t('باشترین ئەنجام','Personal best')+' · '+g.best+'</p>':'')+'<div class=actions><button onclick="share()">'+t('هاوبەشکردن','Share result')+'</button><button class=primary onclick="launch(cat)">'+t('دووبارە','Play again')+'</button></div></div>'
+ if(g.end)body='<div class="final pop"><div class=eyebrow>ALI PLAY / '+modes[mode][1].toUpperCase()+'</div>'+(mode===3?'<div class=champ>'+thumb(g.cup[0])+'</div>':'')+'<h1>'+summary()+'</h1>'+(g.best!=null?'<p>'+t('باشترین ئەنجام','Personal best')+' · '+g.best+'</p>':'')+'<div class=actions><button onclick="share()">'+t('هاوبەشکردن','Share result')+'</button><button class=primary onclick="launch(cat)">'+replayLabel()+'</button></div></div>'
  else if(mode===2)body='<p>'+g.score+' / 6 · '+summary()+'</p><div class=pairs>'+g.cards.map((x,i)=>'<button aria-label="'+(i+1)+'" '+(g.found.includes(i)?'disabled':'')+' onclick="selectItem('+i+')">'+(g.found.includes(i)||g.face.includes(i)?thumb(x):'<i>AP</i>')+'</button>').join('')+'</div>'
  else if(mode===3)body='<p>'+t('کامەیان زیاتر بەدڵتە؟','Which do you prefer?')+' · '+(g.tries+1)+' / '+(g.tries+g.cup.length-1)+'</p><div class=duel>'+g.cup.slice(0,2).map((x,i)=>'<button onclick="selectItem('+i+')">'+thumb(x)+'<span>'+name(x)+'</span></button>').join('')+'</div>'
  else if(mode===4&&!g.started)body='<div class="final stage"><h1>30s</h1><p>'+desc()+'</p><button class=primary onclick="rushStart()">'+t('دەستپێکردن','Start')+'</button></div>'
@@ -261,7 +370,7 @@ function initCloud(){
  client=window.supabase.createClient(url,key)
  client.auth.onAuthStateChange((event,session)=>{
  if(event==='SIGNED_OUT'||(me&&session?.user.id!==me.id)){
- me=null;owner=null;accountLabel();if($('player').open)$('player').close()
+ me=null;owner=null;profileCache=null;if($('social').open)$('social').close();accountLabel();if($('player').open)$('player').close()
  }
  if(event==='SIGNED_IN'&&!authBusy&&!me&&ready)setTimeout(loadPlayer,0)
  })
@@ -306,7 +415,7 @@ function accountLabel(){
 async function loadPlayer(){
  try{const p=await api('me');me=p.username?p:null}
  catch{me=null}
- ready=true;accountLabel()
+ ready=true;accountLabel();if(me)loadProfile().catch(()=>{})
 }
 function panel(html){
  const d=$('player');d.dir=dir;d.innerHTML='<button class=close aria-label="Close" onclick="if(!authBusy)this.closest(&quot;dialog&quot;).close()">×</button><small class=eyebrow dir=ltr>ALI PLAY</small>'+html
@@ -391,6 +500,7 @@ function auth(create=false){
 
 function categoryLabel(c){return c===8?t('وێنەکانم','My photos'):data[c][en?2:1]}
 function stats(){
+ if(me&&!currentProfile())loadProfile().catch(()=>{})
  if(!me)return auth()
  const rows=me.stats,count=rows.reduce((v,x)=>v+x.games,0),quiz=rows.filter(x=>x.mode===1),answers=quiz.reduce((v,x)=>v+x.attempts,0)
  const acc=answers?Math.round(100*quiz.reduce((v,x)=>v+x.points,0)/answers)+'%':'—'
@@ -400,7 +510,7 @@ function stats(){
  let detail=best&&[1,2,4].includes(i)?t('باشترین','Best')+' · '+best.best+(i===1?' / 5':i===2?t(' هەوڵ',' moves'):'')+' · '+categoryLabel(best.cat):''
  return '<div class=statrow><span>'+m[+en]+'<small>'+detail+'</small></span><b>'+nb+'</b></div>'}).join('')
  let recent=me.recent.map(x=>'<div class=statrow><span>'+modes[x.mode][+en]+' · '+categoryLabel(x.cat)+'<small>'+new Date(x.stamp).toLocaleDateString()+'</small></span><b>'+[ '✓',x.value+'/5',x.value+t(' هەوڵ',' moves'),'✓',x.value][x.mode]+'</b></div>').join('')
- panel('<h2 dir=auto>'+safeUser(me.username)+'</h2><div class=metrics>'+metric(t('خول','Rounds'),count)+metric(t('ڕاستیی وەڵام','Quiz accuracy'),acc)+'</div>'+cards+'<button id=sync class=plain onclick="refreshPlayer()"></button><h3>'+t('دوایین یارییەکان','Recent games')+'</h3>'+(recent||'<p>'+t('یارییەک تەواو بکە تا ئامارەکەت ببینیت.','Finish a game to see it here.')+'</p>')+'<div id=msg role=status></div><button onclick="signOut()">'+t('چوونەدەرەوە','Sign out')+'</button>')
+ panel('<div id=myface>'+profileHTML(currentProfile(),me.username)+'</div><button onclick="editProfile()">'+t('دەستکاریی پرۆفایل','Edit profile')+'</button><div class=metrics>'+metric(t('خول','Rounds'),count)+metric(t('ڕاستیی وەڵام','Quiz accuracy'),acc)+'</div>'+cards+'<button id=sync class=plain onclick="refreshPlayer()"></button><h3>'+t('دوایین یارییەکان','Recent games')+'</h3>'+(recent||'<p>'+t('یارییەک تەواو بکە تا ئامارەکەت ببینیت.','Finish a game to see it here.')+'</p>')+'<div id=msg role=status></div><button onclick="signOut()">'+t('چوونەدەرەوە','Sign out')+'</button>')
  if(me.statsError){$('msg').textContent=problem('schema');$('player').querySelectorAll('.metrics,.statrow,h3,p').forEach(x=>x.hidden=true)}
  accountLabel();$('sync').textContent=saving||[...pending.values()].some(x=>x.player_id===me.id)?$('sync').textContent:t('نوێکردنەوە','Refresh stats')
 }
@@ -441,5 +551,129 @@ function openPlayer(){
 }
 window.addEventListener('online',flush)
 window.addEventListener('beforeunload',e=>{if(pending.size){e.preventDefault();e.returnValue=true}})
+
+let profileCache=null,boardTick=0,onlineOnly=false
+function currentProfile(){return me&&profileCache?.player_id===me.id?profileCache:null}
+function esc(s){return String(s??'').replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';')}
+function linkOf(s){
+ if(!s||!s.trim())return ''
+ try{let u=new URL(/^https:\/\//i.test(s.trim())?s.trim():'https://'+s.trim())
+ if(u.protocol!=='https:'||!u.hostname.includes('.')||u.username||u.password||u.href.length>300||/^[a-z]+:(?!\/\/)/i.test(s.trim()))return ''
+ return u.href}catch{return ''}
+}
+function avatarHTML(p,n){
+ return p?.avatar?.startsWith('data:image/jpeg;base64,')?'<img class=av alt="" src="'+esc(p.avatar)+'">':'<span class=av>'+esc(n.slice(0,2).toUpperCase())+'</span>'
+}
+function profileHTML(p,n){
+ const link=linkOf(p?.link)
+ return '<div class=identity>'+avatarHTML(p,n)+'<h2 dir=auto>'+esc(n)+'</h2>'+(p?.bio?'<p dir=auto>'+esc(p.bio)+'</p>':'')+(link?'<a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer nofollow ugc" dir=ltr>'+esc(link)+' ↗</a>':'')+'</div>'
+}
+function social(content){
+ const d=$('social');d.dir=dir
+ d.innerHTML='<button class=x aria-label="Close" onclick="this.closest(&quot;dialog&quot;).close()">×</button><div class=eyebrow dir=ltr>ALI PLAY</div>'+content
+ if(!d.open)d.showModal()
+ d.scrollTop=0
+}
+function setupText(){return t('ڕێکخستنی Supabase یان پەیوەندیی ئینتەرنێت بپشکنە.','Check your connection and the Ali Play community SQL setup.')}
+async function loadProfile(force=false){
+ if(!me||!client)return null
+ if(!force&&currentProfile())return profileCache
+ const id=me.id
+ const {data:p,error}=await client.from('ali_play_profiles').select('player_id,avatar,bio,link,listed').eq('player_id',id).maybeSingle()
+ if(error||me?.id!==id)return null
+ profileCache=p||{player_id:id,bio:'',link:'',avatar:'',listed:false}
+ const node=$('myface');if(node)node.innerHTML=profileHTML(profileCache,me.username)
+ if(p?.listed)ping()
+ return profileCache
+}
+async function ping(){if(currentProfile()?.listed&&document.visibilityState==='visible')try{await client.rpc('ali_play_ping')}catch{}}
+async function editProfile(){
+ if(!me)return
+ $('player').close()
+ social('<p id=loadingProfile>'+t('چاوەڕێ بکە…','Loading…')+'</p>')
+ const target=$('loadingProfile'),p=await loadProfile(true).catch(()=>null)
+ if(!target.isConnected||!$('social').open)return
+ if(!p){target.textContent=setupText();return}
+ let avatar=p.avatar,rev=0
+ social('<h2>'+t('دەستکاریی پرۆفایل','Edit profile')+'</h2><form id=editor><div class=identity id=photoFace></div><div class=exports><label class=upload>'+t('وێنە هەڵبژێرە','Choose photo')+'<input hidden type=file id=pickAvatar accept="image/jpeg,image/png,image/webp"></label><button type=button id=removeAvatar>'+t('سڕینەوە','Remove')+'</button></div><label>'+t('دەربارەی من','Bio')+'<textarea maxlength=180 id=mybio dir=auto rows=3></textarea></label><label>'+t('بەستەر','Link')+'<input id=mylink dir=ltr maxlength=300 placeholder="https://…" inputmode=url></label><label class=check><input type=checkbox id=listed>'+t('ناو، وێنە، دەق، بەستەر و دۆخی ئۆنلاینم لە ڕیزبەندیی گشتی نیشان بدە.','Show my name, photo, bio, link and online status on the public leaderboard.')+'</label><small>'+t('ئەگەر ناچالاک بێت، تەنها کۆد و ژمارەی یارییەکانت دەردەکەون.','When off, only a player code and game count appear.')+'</small><p id=note role=status></p><button class=primary id=saveProfile>'+t('پاشەکەوتکردن','Save profile')+'</button></form>')
+ const face=$('photoFace'),note=$('note'),form=$('editor'),submit=$('saveProfile'),picker=$('pickAvatar')
+ const show=()=>face.innerHTML=avatarHTML({avatar},me?.username||'AP')
+ show();$('mybio').value=p.bio;$('mylink').value=p.link;$('listed').checked=p.listed
+ $('removeAvatar').onclick=()=>{rev++;avatar='';show();picker.value='';submit.disabled=false;note.textContent=''}
+ picker.onchange=async()=>{
+ const file=picker.files[0];if(!file)return
+ const ticket=++rev;submit.disabled=true;note.textContent=''
+ const src=URL.createObjectURL(file)
+ try{
+ if(file.size>10485760||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error()
+ const im=await getPic(src);if(!im)throw Error()
+ if(ticket!==rev)return
+ const c=document.createElement('canvas');c.width=c.height=192
+ square(c.getContext('2d'),im,0,0,192,192)
+ const encoded=c.toDataURL('image/jpeg',.84);if(encoded.length>80000)throw Error()
+ avatar=encoded;show()
+ }catch{note.textContent=t('وێنەی JPG، PNG یان WebP لە ١٠ مێگابایت بچووکتر هەڵبژێرە.','Choose a valid JPG, PNG or WebP under 10 MB.')}
+ finally{URL.revokeObjectURL(src);if(ticket===rev)submit.disabled=false}
+ }
+ form.onsubmit=async e=>{
+ e.preventDefault();if(submit.disabled||me?.id!==p.player_id)return
+ const raw=$('mylink').value.trim(),link=linkOf(raw)
+ if(raw&&!link){note.textContent=t('بەستەرێکی دروستی HTTPS دابنێ.','Enter a valid HTTPS link.');return}
+ const row={player_id:p.player_id,avatar,link,bio:$('mybio').value.trim(),listed:$('listed').checked}
+ submit.disabled=true;note.textContent=t('پاشەکەوت دەکرێت…','Saving…')
+ try{
+ const {error}=await client.from('ali_play_profiles').upsert(row,{onConflict:'player_id'})
+ if(error)throw error
+ if(me?.id!==row.player_id)return
+ profileCache=row;await ping()
+ if(form.isConnected&&$('social').open){$('social').close();stats()}
+ }catch{note.textContent=setupText()}finally{submit.disabled=false}
+ }
+}
+async function scoreboard(active=false){
+ onlineOnly=active
+ const id=++boardTick
+ social('<h2>'+t('ڕیزبەندیی یاریزانان','Leaderboard')+'</h2><p>'+t('بەپێی ژمارەی یارییە تەواوکراوەکان','Ranked by completed games')+'</p><div class=exports><button aria-pressed="'+!active+'" onclick="scoreboard(false)">'+t('هەموو کات','All time')+'</button><button aria-pressed="'+active+'" onclick="scoreboard(true)">'+t('ئۆنلاین','Online now')+'</button></div><small>'+ (active?t('چالاک لە دوو خولەکی ڕابردوودا','Public players active in the last 2 minutes'):t('٥٠ یاریزانی یەکەم و پلەی تۆ','Top 50 plus your rank'))+'</small><div id=leaders>'+t('چاوەڕێ بکە…','Loading…')+'</div><button class=plain onclick="scoreboard(onlineOnly)">'+t('نوێکردنەوە','Refresh')+'</button>')
+ const node=$('leaders')
+ try{
+ const {data:list,error}=await client.rpc('ali_play_board',{only_online:active})
+ if(error||!Array.isArray(list))throw Error()
+ if(boardTick!==id||!node.isConnected)return
+ node.textContent=''
+ if(!list.length)node.textContent=t('هێشتا یاریزان نییە.','No players here yet.')
+ for(const r of list){
+ const b=document.createElement('button');b.className='leader'+(r.mine?' self':'')
+ b.innerHTML='<b dir=ltr>#'+Number(r.place)+'</b>'+avatarHTML(r,r.nickname)+'<span dir=auto>'+esc(r.nickname)+(r.active?' <i aria-label="Online">●</i>':'')+(r.mine?' '+t('(تۆ)','(you)'):'')+'</span><strong>'+Number(r.games)+'</strong>'
+ b.onclick=()=>social(profileHTML(r,r.nickname)+'<p dir=ltr>#'+Number(r.place)+' · '+Number(r.games)+' '+t('یاری','games')+'</p><button onclick="scoreboard(onlineOnly)">'+t('گەڕانەوە','Back')+'</button>')
+ node.append(b)
+ }
+ }catch{node.textContent=setupText()}
+}
+$('social').addEventListener('close',()=>{if(posterURL){const old=posterURL;posterURL='';setTimeout(()=>URL.revokeObjectURL(old),4000)}})
+setInterval(ping,55000)
+document.addEventListener('visibilitychange',()=>ping())
+
+const recentPicks=new Map()
+function fresh(items){
+ const key=mode+'/'+cat,last=recentPicks.get(key)||[]
+ const used=[5,5,6,8,1][mode]
+ if(items.length<=used)return mix(items)
+ const priority=x=>{
+  const i=last.indexOf(x[0])
+  return i<0?0:i>=last.length-used?2:1
+ }
+ return mix(items).sort((a,b)=>priority(a)-priority(b))
+}
+function rememberPick(x){
+ const key=mode+'/'+cat
+ recentPicks.set(key,[...(recentPicks.get(key)||[]).filter(a=>a!==x[0]),x[0]])
+}
+function replayLabel(){
+ const size=mode===0?(cat===8?custom.length:photos[cat].length):g.all.length
+ const used=[5,5,6,8,0][mode]
+ if(mode===4)return t('دووبارە یاری بکە بە پرسیاری نوێ','Play again with new questions')
+ if(size<=used)return t('تێکەڵیان بکە و دووبارە یاری بکە','Shuffle and play again')
+ return t('دووبارە یاری بکە بە هەڵبژاردەی نوێ','Play again for new picks')
+}
 
 home();initCloud();loadPlayer()</script></body></html>
